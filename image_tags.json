@@ -1,0 +1,147 @@
+{
+    "_info": "Dodaj wybrane zdjecia po nazwie pliku (lub 'kategoria/nazwa_pliku.jpg'). Po edycji uruchom: python generate_images_json.py",
+    "1178 SONY Single Sided OM-D3310 1.jpg": {
+        "alt": "Sony OM-D3310 early 3.5-inch single-sided micro floppy diskette front view",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "early micro floppy",
+            "single sided diskette",
+            "manual shutter floppy",
+            "vintage Sony storage media"
+        ]
+    },
+    "1178 SONY Single Sided OM-D3310 2.jpg": {
+        "alt": "Sony OM-D3310 3.5-inch floppy diskette rear view showing metal hub",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "early micro floppy",
+            "single sided diskette",
+            "vintage Sony storage media"
+        ]
+    },
+    "1178 SONY Single Sided OM-D3310 3.jpg": {
+        "alt": "Sony OM-D3310 micro floppy disk manual sliding shutter mechanism close-up",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "manual shutter floppy",
+            "early micro floppy",
+            "vintage magnetic media"
+        ]
+    },
+    "1178 SONY Single Sided OM-D3310 4.jpg": {
+        "alt": "Sony OM-D3310 single-sided floppy disk label and shell markings detail",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "single sided diskette",
+            "vintage Sony storage media",
+            "rare floppy disk"
+        ]
+    },
+    "1178 SONY Single Sided OM-D3310 5.jpg": {
+        "alt": "Sony OM-D3310 3.5-inch diskette write-protect switch and corner notch detail",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "early micro floppy",
+            "rare floppy disk",
+            "vintage computer media"
+        ]
+    },
+    "1178 SONY Single Sided OM-D3310 6.jpg": {
+        "alt": "Sony OM-D3310 early 3.5-inch micro floppy diskette packaging and case",
+        "tags": [
+            "Sony OM-D3310",
+            "3.5-inch floppy disk",
+            "early micro floppy",
+            "vintage Sony storage media",
+            "retro computing"
+        ]
+    },
+    "122 NEC Triple HD DS TD 9.7MB 406TPI 1.jpg": {
+        "alt": "NEC Triple HD DS TD 9.7MB 406 TPI high-capacity 3.5-inch floppy diskette front",
+        "tags": [
+            "NEC Triple HD",
+            "9.7MB floppy disk",
+            "406 TPI",
+            "DS TD diskette",
+            "high capacity floppy",
+            "rare Japanese floppy disk"
+        ]
+    },
+    "122 NEC Triple HD DS TD 9.7MB 406TPI 2.jpg": {
+        "alt": "NEC Triple HD 9.7MB 406 TPI floppy diskette back view and shutter detail",
+        "tags": [
+            "NEC Triple HD",
+            "9.7MB floppy disk",
+            "406 TPI",
+            "DS TD diskette",
+            "high capacity floppy",
+            "vintage NEC media"
+        ]
+    },
+    "258 M-Format I Fuji H421M 1.jpg": {
+        "alt": "Fuji H421M M-Format One vintage broadcast video cassette",
+        "tags": [
+            "M-Format One",
+            "M-Format I",
+            "Panasonic M-Format",
+            "Fuji H421M",
+            "vintage broadcast video tape"
+        ]
+    },
+    "258 M-Format I Fuji H421M 2.jpg": {
+        "alt": "Fuji H421M M-Format One video cassette label and shell close-up",
+        "tags": [
+            "M-Format One",
+            "M-Format I",
+            "Panasonic M-Format",
+            "Fuji H421M",
+            "rare video cassette"
+        ]
+    },
+    "258 M-Format I Fuji H421M 3.jpg": {
+        "alt": "Fuji H421M M-Format One cassette bottom tape path and reel hubs",
+        "tags": [
+            "M-Format One",
+            "M-Format I",
+            "Panasonic M-Format",
+            "Fuji H421M",
+            "broadcast video format"
+        ]
+    },
+    "194 IBM 7955 Tractor Harvest tape 1,75 cala (44 mm) for NSA 1.jpg": {
+        "alt": "IBM 7955 Tractor Harvest 1.75-inch 44mm magnetic data tape cartridge for NSA",
+        "tags": [
+            "IBM 7955 Tractor",
+            "Project Harvest",
+            "IBM 7030 Stretch",
+            "NSA magnetic tape",
+            "1.75 inch tape",
+            "44mm mainframe tape"
+        ]
+    },
+    "194 IBM 7955 Tractor Harvest tape 1,75 cala (44 mm) for NSA 2.jpg": {
+        "alt": "IBM 7955 Tractor Harvest 44mm tape reel and cartridge housing close-up",
+        "tags": [
+            "IBM 7955 Tractor",
+            "Project Harvest",
+            "IBM 7030 Stretch",
+            "NSA magnetic tape",
+            "rare mainframe media"
+        ]
+    },
+    "194 IBM 7955 Tractor Harvest tape 1,75 cala (44 mm) for NSA.jpg": {
+        "alt": "IBM 7955 Tractor Harvest 1.75-inch wide magnetic tape ribbon detail",
+        "tags": [
+            "IBM 7955 Tractor",
+            "Project Harvest",
+            "NSA magnetic tape",
+            "1.75 inch tape",
+            "vintage supercomputer storage"
+        ]
+    }
+}

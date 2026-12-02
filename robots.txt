@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://tapesandcassettes.com/sitemap.xml
+Sitemap: https://tapesandcassettes.com/sitemap-images.xml

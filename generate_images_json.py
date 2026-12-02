@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
+from urllib.parse import quote
+from xml.sax.saxutils import escape as xml_escape
 
+
+SITE_BASE_URL = "https://tapesandcassettes.com"
 
 DEFAULT_EXTENSIONS = {
     ".jpg",
@@ -21,6 +26,62 @@ ROOT_CATEGORY_ALIASES = {
     "4tapescassettes": "tapescassettes",
     "5other": "other",
 }
+
+CATEGORY_TO_PAGE = {
+    "2 inchMedia": "page1subpages/page1-1.html",
+    "2.5 inchMedia": "page1subpages/page1-2.html",
+    "2.6 inchMedia": "page1subpages/page1-3.html",
+    "2.8 inchMedia": "page1subpages/page1-4.html",
+    "3 inchMedia": "page1subpages/page1-5.html",
+    "3.5 inchMedia": "page1subpages/page1-6.html",
+    "3.94 inchMedia": "page1subpages/page1-7.html",
+    "5.25 inchMedia": "page1subpages/page1-8.html",
+    "8 inchMedia": "page1subpages/page1-9.html",
+    "32sMedia": "page13subpages/page13-1.html",
+    "35sMedia": "page13subpages/page13-2.html",
+    "48sMedia": "page13subpages/page13-3.html",
+    "72sMedia": "page13subpages/page13-4.html",
+    "87sMedia": "page13subpages/page13-5.html",
+    "otherMedia": "subpages/page5.html",
+    "butterfliesMedia": "subpages/page6.html",
+    "cpusMedia": "subpages/page7.html",
+    "hddsMedia": "subpages/page8.html",
+    "bulbsMedia": "subpages/page9.html",
+    "lotsMedia": "subpages/page10.html",
+    "mineralsMedia": "subpages/page11.html",
+    "cardsMedia": "subpages/page12.html",
+    "cupsMedia": "subpages/page14.html",
+    "santanasMedia": "subpages/page15.html",
+    "stampsMedia": "subpages/page16.html",
+    "stickersMedia": "subpages/page17.html",
+    "tdkMedia": "subpages/page18.html",
+    "trainsMedia": "subpages/page19.html",
+    "wantedMedia": "subpages/page20.html",
+    "2 Discs-audio-magneticMedia": "page2-1subpages/page2-1-1.html",
+    "2 Discs-audio-opticalMedia": "page2-1subpages/page2-1-2.html",
+    "2 Discs-audio-otherMedia": "page2-1subpages/page2-1-3.html",
+    "2 Discs-audio-vinylsMedia": "page2-1subpages/page2-1-4.html",
+    "2 Discs-audio-opticalrecordableMedia": "page2-1subpages/page2-1-5.html",
+    "2 Discs-data-opticalMedia": "page2-2subpages/page2-2-1.html",
+    "2 Discs-data-vinylsMedia": "page2-2subpages/page2-2-2.html",
+    "2 Discs-data-opticalrecordableMedia": "page2-2subpages/page2-2-3.html",
+    "2 Discs-video-magneticMedia": "page2-3subpages/page2-3-1.html",
+    "2 Discs-video-opticalMedia": "page2-3subpages/page2-3-2.html",
+    "2 Discs-video-vinylsMedia": "page2-3subpages/page2-3-3.html",
+    "2 Discs-photoMedia": "page2subpages/page2-4.html",
+    "rdiscs-magneticMedia": "page3subpages/page3-1.html",
+    "rdiscs-opticalMedia": "page3subpages/page3-2.html",
+    "tapescassettes-compactMedia": "page4-1subpages/page4-1-1.html",
+    "tapescassettes-smallMedia": "page4-1subpages/page4-1-2.html",
+    "tapescassettes-otherMedia": "page4-1subpages/page4-1-3.html",
+    "tapescassettes-dataMedia": "page4subpages/page4-2.html",
+    "tapescassettes-videoMedia": "page4subpages/page4-3.html",
+}
+
+JSON_LD_BLOCK_RE = re.compile(
+    r"\r?\n?[ \t]*<script type=\"application/ld\+json\" id=\"gallery-image-seo\">.*?</script>",
+    re.DOTALL,
+)
 
 def list_image_files(folder: Path) -> list[str]:
     return [
@@ -44,10 +105,11 @@ def category_key_from_relative_path(relative_path: Path) -> str:
     return f"{'-'.join(normalized_parts)}Media"
 
 
-def collect_images(web_media_dir: Path) -> dict[str, list[str]]:
+def collect_images(web_media_dir: Path) -> tuple[dict[str, list[str]], dict[str, Path]]:
     folders = sorted((path for path in web_media_dir.rglob("*") if path.is_dir()), key=lambda path: path.as_posix().casefold())
 
     result: dict[str, list[str]] = {}
+    relative_paths: dict[str, Path] = {}
 
     for folder in folders:
         files = list_image_files(folder)
@@ -62,15 +124,186 @@ def collect_images(web_media_dir: Path) -> dict[str, list[str]]:
             raise ValueError(f"Wykryto duplikat klucza kategorii: {category_key}")
 
         result[category_key] = files
+        relative_paths[category_key] = relative_path
 
-    return result
+    return result, relative_paths
+
+
+def normalize_tags(raw_tags: object) -> list[str]:
+    if isinstance(raw_tags, list):
+        return [str(tag).strip() for tag in raw_tags if str(tag).strip()]
+    if isinstance(raw_tags, str):
+        return [tag.strip() for tag in raw_tags.split(",") if tag.strip()]
+    return []
+
+
+def load_image_tags(tags_path: Path) -> dict[str, dict[str, object]]:
+    if not tags_path.exists():
+        return {}
+
+    try:
+        raw_data = json.loads(tags_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Blad skladni JSON w {tags_path.name} (linia {exc.lineno}, kolumna {exc.colno}): {exc.msg}") from exc
+
+    if not isinstance(raw_data, dict):
+        raise ValueError(f"Plik {tags_path.name} musi zawierac obiekt JSON (klucz -> {{alt, tags}}).")
+
+    cleaned: dict[str, dict[str, object]] = {}
+    for key, value in raw_data.items():
+        if key.startswith("_"):
+            continue
+        if not isinstance(value, dict):
+            raise ValueError(f"Wpis '{key}' w {tags_path.name} musi byc obiektem JSON (np. {{\"alt\": \"...\", \"tags\": [...]}}).")
+        cleaned[key] = value
+    return cleaned
+
+
+def encode_url_parts(parts: tuple[str, ...]) -> str:
+    return "/".join(quote(part, safe="") for part in parts)
+
+
+def build_json_ld_block(page_url: str, image_objects: list[dict[str, object]], newline: str) -> str:
+    payload = {
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        "url": page_url,
+        "hasPart": image_objects,
+    }
+    json_text = json.dumps(payload, indent=4, ensure_ascii=False).replace("</", "<\\/")
+    indented_json = newline.join(f"    {line}" for line in json_text.splitlines())
+    return (
+        f"    <script type=\"application/ld+json\" id=\"gallery-image-seo\">{newline}"
+        f"{indented_json}{newline}"
+        f"    </script>"
+    )
+
+
+def sync_gallery_json_ld(
+    base_dir: Path,
+    images_by_category: dict[str, list[str]],
+    relative_paths: dict[str, Path],
+    image_tags: dict[str, dict[str, object]],
+) -> tuple[int, int, list[str]]:
+    matched_tag_keys: set[str] = set()
+    tagged_images_count = 0
+    updated_pages_count = 0
+
+    for category_key, page_rel_path in CATEGORY_TO_PAGE.items():
+        page_path = base_dir / page_rel_path
+        if not page_path.exists():
+            continue
+
+        files = images_by_category.get(category_key, [])
+        rel_dir = relative_paths.get(category_key)
+        image_objects: list[dict[str, object]] = []
+
+        if rel_dir is not None:
+            for filename in files:
+                scoped_key = f"{category_key}/{filename}"
+                tag_key = None
+                if scoped_key in image_tags:
+                    tag_key = scoped_key
+                elif filename in image_tags:
+                    tag_key = filename
+
+                if tag_key is None:
+                    continue
+
+                matched_tag_keys.add(tag_key)
+                entry = image_tags[tag_key]
+                alt_text = str(entry.get("alt", "")).strip()
+                tags = normalize_tags(entry.get("tags"))
+                name_without_ext = Path(filename).stem
+
+                content_url = f"{SITE_BASE_URL}/WebMedia/{encode_url_parts((*rel_dir.parts, filename))}"
+                image_obj: dict[str, object] = {
+                    "@type": "ImageObject",
+                    "name": name_without_ext,
+                    "contentUrl": content_url,
+                }
+                if alt_text:
+                    image_obj["description"] = alt_text
+                if tags:
+                    image_obj["keywords"] = ", ".join(tags)
+
+                image_objects.append(image_obj)
+
+        tagged_images_count += len(image_objects)
+
+        original_html = page_path.read_text(encoding="utf-8")
+        newline = "\r\n" if "\r\n" in original_html else "\n"
+        cleaned_html = JSON_LD_BLOCK_RE.sub("", original_html)
+
+        if image_objects:
+            page_url = f"{SITE_BASE_URL}/{page_rel_path}"
+            json_ld_block = build_json_ld_block(page_url, image_objects, newline)
+            updated_html, count = re.subn(
+                r"</head>",
+                lambda _: f"{json_ld_block}{newline}</head>",
+                cleaned_html,
+                count=1,
+                flags=re.IGNORECASE,
+            )
+            if count == 0:
+                updated_html = cleaned_html
+        else:
+            updated_html = cleaned_html
+
+        if updated_html != original_html:
+            page_path.write_text(updated_html, encoding="utf-8", newline="")
+            updated_pages_count += 1
+
+    unmatched_keys = sorted(set(image_tags.keys()) - matched_tag_keys)
+    return tagged_images_count, updated_pages_count, unmatched_keys
+
+
+def write_image_sitemap(
+    sitemap_path: Path,
+    images_by_category: dict[str, list[str]],
+    relative_paths: dict[str, Path],
+) -> tuple[int, int]:
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ]
+
+    pages_count = 0
+    images_count = 0
+
+    for category_key, page_rel_path in CATEGORY_TO_PAGE.items():
+        files = images_by_category.get(category_key, [])
+        rel_dir = relative_paths.get(category_key)
+        if not files or rel_dir is None:
+            continue
+
+        page_url = xml_escape(f"{SITE_BASE_URL}/{page_rel_path}")
+        lines.append("    <url>")
+        lines.append(f"        <loc>{page_url}</loc>")
+        for filename in files[:1000]:
+            img_url = xml_escape(
+                f"{SITE_BASE_URL}/WebMedia/{encode_url_parts((*rel_dir.parts, filename))}"
+            )
+            lines.append("        <image:image>")
+            lines.append(f"            <image:loc>{img_url}</image:loc>")
+            lines.append("        </image:image>")
+            images_count += 1
+        lines.append("    </url>")
+        pages_count += 1
+
+    lines.append("</urlset>")
+    sitemap_path.parent.mkdir(parents=True, exist_ok=True)
+    sitemap_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return pages_count, images_count
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Generuje plik JSON o strukturze: nazwa_podfolderu -> lista plikow obrazow. "
-            "Skanuje drzewo WebMedia i mapuje je na klucze kompatybilne ze strona."
+            "Skanuje drzewo WebMedia, mapuje je na klucze kompatybilne ze strona, aktualizuje "
+            "dane SEO JSON-LD z pliku image_tags.json oraz generuje sitemap-images.xml."
         )
     )
     parser.add_argument(
@@ -78,6 +311,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--output",
         default="images.json",
         help="Sciezka pliku wyjsciowego JSON (domyslnie: images.json).",
+    )
+    parser.add_argument(
+        "-t",
+        "--tags",
+        default="image_tags.json",
+        help="Sciezka pliku z recznymi tagami SEO dla wybranych zdjec (domyslnie: image_tags.json).",
+    )
+    parser.add_argument(
+        "-s",
+        "--image-sitemap",
+        default="sitemap-images.xml",
+        help="Sciezka wyjsciowej mapy obrazow XML (domyslnie: sitemap-images.xml).",
     )
     return parser
 
@@ -96,8 +341,19 @@ def main() -> int:
         output_path = base_dir / output_path
     output_path = output_path.resolve()
 
+    tags_path = Path(args.tags).expanduser()
+    if not tags_path.is_absolute():
+        tags_path = base_dir / tags_path
+    tags_path = tags_path.resolve()
+
+    sitemap_path = Path(args.image_sitemap).expanduser()
+    if not sitemap_path.is_absolute():
+        sitemap_path = base_dir / sitemap_path
+    sitemap_path = sitemap_path.resolve()
+
     try:
-        data = collect_images(web_media_dir=web_media_dir)
+        data, relative_paths = collect_images(web_media_dir=web_media_dir)
+        image_tags = load_image_tags(tags_path)
     except ValueError as exc:
         parser.error(str(exc))
 
@@ -108,6 +364,26 @@ def main() -> int:
     categories_count = len(data)
     images_count = sum(len(files) for files in data.values())
     print(f"Zapisano {categories_count} kategorii i {images_count} plikow do: {output_path}")
+
+    tagged_count, updated_pages, unmatched_keys = sync_gallery_json_ld(
+        base_dir=base_dir,
+        images_by_category=data,
+        relative_paths=relative_paths,
+        image_tags=image_tags,
+    )
+    if tags_path.exists():
+        print(f"SEO JSON-LD: dopasowano {tagged_count} zdjec z {tags_path.name}, zaktualizowano {updated_pages} stron HTML.")
+        if unmatched_keys:
+            print("UWAGA: Ponizsze wpisy z image_tags.json nie pasuja do zadnego pliku w WebMedia:")
+            for missing_key in unmatched_keys:
+                print(f"  - {missing_key}")
+
+    sitemap_pages, sitemap_images = write_image_sitemap(
+        sitemap_path=sitemap_path,
+        images_by_category=data,
+        relative_paths=relative_paths,
+    )
+    print(f"Sitemap obrazow: zapisano {sitemap_pages} stron i {sitemap_images} zdjec do: {sitemap_path}")
 
     return 0
 

@@ -170,7 +170,9 @@ document.addEventListener('DOMContentLoaded', function() {
         overlay.className = 'image-overlay';
 
         const img = document.createElement('img');
+        const clickedThumb = clickedElement.querySelector('img');
         img.src = clickedElement.href;
+        img.alt = clickedThumb ? clickedThumb.alt : '';
 
         overlay.appendChild(img);
         document.body.appendChild(overlay);
@@ -199,10 +201,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 closeOverlay();
             } else if (e.key === 'ArrowRight') {
                 currentIndex = (currentIndex + 1) % blockZElements.length;
+                const nextThumb = blockZElements[currentIndex].querySelector('img');
                 img.src = blockZElements[currentIndex].href;
+                img.alt = nextThumb ? nextThumb.alt : '';
             } else if (e.key === 'ArrowLeft') {
                 currentIndex = (currentIndex - 1 + blockZElements.length) % blockZElements.length;
+                const prevThumb = blockZElements[currentIndex].querySelector('img');
                 img.src = blockZElements[currentIndex].href;
+                img.alt = prevThumb ? prevThumb.alt : '';
             }
         }
 
@@ -426,7 +432,63 @@ document.addEventListener('DOMContentLoaded', function() {
         return `WebMedia/${parts.join('/')}`;
     }
 
-    function generateElementsFromJSON(jsonData) {
+    function encodePathSegments(path) {
+        return path.split('/').map(segment => encodeURIComponent(segment)).join('/');
+    }
+
+    function normalizeTags(rawTags) {
+        if (Array.isArray(rawTags)) {
+            return rawTags
+                .map(tag => String(tag).trim())
+                .filter(Boolean);
+        }
+        if (typeof rawTags === 'string') {
+            return rawTags
+                .split(',')
+                .map(tag => tag.trim())
+                .filter(Boolean);
+        }
+        return [];
+    }
+
+    function getImageTagEntry(imageTags, folderKey, filename) {
+        if (!imageTags || typeof imageTags !== 'object') {
+            return null;
+        }
+        const scopedKey = `${folderKey}/${filename}`;
+        if (Object.prototype.hasOwnProperty.call(imageTags, scopedKey) && !scopedKey.startsWith('_')) {
+            return imageTags[scopedKey];
+        }
+        if (Object.prototype.hasOwnProperty.call(imageTags, filename) && !filename.startsWith('_')) {
+            return imageTags[filename];
+        }
+        return null;
+    }
+
+    function buildImageAlt(filename, tagEntry) {
+        const baseFallback = removeExtension(filename);
+        if (!tagEntry || typeof tagEntry !== 'object') {
+            return baseFallback;
+        }
+
+        const customAlt = typeof tagEntry.alt === 'string' ? tagEntry.alt.trim() : '';
+        const baseText = customAlt || baseFallback;
+        const tags = normalizeTags(tagEntry.tags);
+
+        if (tags.length === 0) {
+            return baseText;
+        }
+
+        const baseLower = baseText.toLowerCase();
+        const extraTags = tags.filter(tag => !baseLower.includes(tag.toLowerCase()));
+        if (extraTags.length === 0) {
+            return baseText;
+        }
+
+        return `${baseText} — ${extraTags.join(', ')}`;
+    }
+
+    function generateElementsFromJSON(jsonData, imageTags = {}) {
         const currentFolder = getCurrentFolder();
         if (!currentFolder) {
             console.log('No matching folder found for this page');
@@ -451,19 +513,35 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        const encodedFolderPath = encodePathSegments(mediaFolderPath);
+
         jsonData[resolvedFolderKey].forEach(filename => {
             const blockWrapper = document.createElement('div');
             blockWrapper.className = 'block-wrapper';
 
             const fileNameWithoutExt = removeExtension(filename);
             const className = createSafeClassName(filename);
-            const encodedFilename = filename.replace(/ /g, '%20');
+            const encodedFilename = encodeURIComponent(filename);
+            const imageUrl = `../${encodedFolderPath}/${encodedFilename}`;
+            const tagEntry = getImageTagEntry(imageTags, resolvedFolderKey, filename);
+            const altText = buildImageAlt(filename, tagEntry);
+            const tags = tagEntry ? normalizeTags(tagEntry.tags) : [];
 
             const link = document.createElement('a');
-            link.href = `../${mediaFolderPath}/${encodedFilename}`;
+            link.href = imageUrl;
             link.className = `blockZ ${className}`;
 
-            link.setAttribute('data-bg', `../${mediaFolderPath}/${encodedFilename}`);
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.alt = altText;
+            img.className = 'blockZ-image';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            if (tags.length > 0) {
+                img.dataset.tags = tags.join(', ');
+            }
+
+            link.appendChild(img);
 
             const caption = document.createElement('span');
             caption.className = 'block-caption';
@@ -475,45 +553,25 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Lazy loading dla .blockZ
-    function setupLazyLoading() {
-    const lazyElements = document.querySelectorAll(".blockZ");
-
-    const observer = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const element = entry.target;
-                const bg = element.getAttribute('data-bg');
-                if (bg) {
-                    element.style.backgroundImage = `url('${bg}')`;
-                    element.removeAttribute('data-bg');
-                }
-                element.classList.add('loaded');
-                observer.unobserve(element);
-            }
-        });
-    }, {
-        rootMargin: "350px 0px"
-    });
-
-    lazyElements.forEach(element => observer.observe(element));
-}
-
-    // Ładowanie pliku JSON
-    fetch('../images.json')
-    .then(response => {
+    // Ładowanie plików JSON (images.json + opcjonalne tagi SEO z image_tags.json)
+    const loadImages = fetch('../images.json').then(response => {
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
         return response.json();
-    })
-    .then(data => {
-        generateElementsFromJSON(data);
-        setupLazyLoading(); 
-    })
-    .catch(error => {
-        console.error('Error loading JSON:', error);
     });
+
+    const loadImageTags = fetch('../image_tags.json')
+        .then(response => (response.ok ? response.json() : {}))
+        .catch(() => ({}));
+
+    Promise.all([loadImages, loadImageTags])
+        .then(([data, imageTags]) => {
+            generateElementsFromJSON(data, imageTags);
+        })
+        .catch(error => {
+            console.error('Error loading JSON:', error);
+        });
 });
 //Obsluga scroll-down
 document.querySelector('.scroll-down').addEventListener('click', function(e) {
