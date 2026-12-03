@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import quote
@@ -82,6 +84,13 @@ JSON_LD_BLOCK_RE = re.compile(
     r"\r?\n?[ \t]*<script type=\"application/ld\+json\" id=\"gallery-image-seo\">.*?</script>",
     re.DOTALL,
 )
+
+STATIC_GALLERY_BLOCK_RE = re.compile(
+    r"\r?\n?[ \t]*<!-- GALLERY_START -->.*?<!-- GALLERY_END -->",
+    re.DOTALL,
+)
+
+CONTAINER_OPEN_RE = re.compile(r'<div\s+class="container"[^>]*>', re.IGNORECASE)
 
 def list_image_files(folder: Path) -> list[str]:
     return [
@@ -163,6 +172,101 @@ def encode_url_parts(parts: tuple[str, ...]) -> str:
     return "/".join(quote(part, safe="") for part in parts)
 
 
+def create_safe_class_name(filename: str) -> str:
+    stem = Path(filename).stem
+    slug = re.sub(r"\s+", "-", stem)
+    slug = re.sub(r"[^a-zA-Z0-9-]", "", slug).lower()
+    return f"photo-of-{slug}"
+
+
+def build_image_alt(filename: str, tag_entry: dict[str, object] | None) -> str:
+    fallback = Path(filename).stem
+    if not tag_entry:
+        return fallback
+
+    custom_alt = str(tag_entry.get("alt", "")).strip()
+    base_text = custom_alt or fallback
+    tags = normalize_tags(tag_entry.get("tags"))
+    if not tags:
+        return base_text
+
+    base_lower = base_text.lower()
+    extra_tags = [tag for tag in tags if tag.lower() not in base_lower]
+    if not extra_tags:
+        return base_text
+
+    return f"{base_text} — {', '.join(extra_tags)}"
+
+
+def build_static_gallery_block(
+    page_path: Path,
+    web_media_dir: Path,
+    category_key: str,
+    files: list[str],
+    rel_dir: Path,
+    image_tags: dict[str, dict[str, object]],
+    newline: str,
+) -> str:
+    web_media_prefix = os.path.relpath(web_media_dir, page_path.parent).replace("\\", "/")
+    encoded_rel_dir = encode_url_parts(rel_dir.parts)
+
+    lines = ["        <!-- GALLERY_START -->"]
+    for filename in files:
+        scoped_key = f"{category_key}/{filename}"
+        tag_entry = image_tags.get(scoped_key) or image_tags.get(filename)
+        alt_text = build_image_alt(filename, tag_entry)
+        tags = normalize_tags(tag_entry.get("tags")) if tag_entry else []
+        class_name = create_safe_class_name(filename)
+        encoded_filename = quote(filename, safe="")
+        img_url = f"{web_media_prefix}/{encoded_rel_dir}/{encoded_filename}"
+        caption_text = Path(filename).stem
+
+        href_attr = html.escape(img_url, quote=True)
+        alt_attr = html.escape(alt_text, quote=True)
+        caption_html = html.escape(caption_text, quote=False)
+        tags_attr = f' data-tags="{html.escape(", ".join(tags), quote=True)}"' if tags else ""
+
+        lines.append('        <div class="block-wrapper">')
+        lines.append(f'            <a href="{href_attr}" class="blockZ {class_name}">')
+        lines.append(
+            f'                <img src="{href_attr}" alt="{alt_attr}" class="blockZ-image" loading="lazy" decoding="async"{tags_attr}>'
+        )
+        lines.append("            </a>")
+        lines.append(f'            <span class="block-caption">{caption_html}</span>')
+        lines.append("        </div>")
+
+    lines.append("        <!-- GALLERY_END -->")
+    return newline.join(lines)
+
+
+def inject_static_gallery_into_container(html_text: str, gallery_block: str, newline: str) -> str:
+    cleaned_html = STATIC_GALLERY_BLOCK_RE.sub("", html_text)
+    container_match = CONTAINER_OPEN_RE.search(cleaned_html)
+    if not container_match:
+        return cleaned_html
+
+    # Find the matching closing </div> for <div class="container">
+    depth = 1
+    pos = container_match.end()
+    div_token_re = re.compile(r"<div\b[^>]*>|</div>", re.IGNORECASE)
+    close_start = None
+    for token in div_token_re.finditer(cleaned_html, pos):
+        if token.group(0).lower().startswith("</div"):
+            depth -= 1
+            if depth == 0:
+                close_start = token.start()
+                break
+        else:
+            depth += 1
+
+    if close_start is None:
+        return cleaned_html
+
+    before_close = cleaned_html[:close_start].rstrip(" \t\r\n")
+    after_close = cleaned_html[close_start:]
+    return f"{before_close}{newline}{gallery_block}{newline}    {after_close}"
+
+
 def build_json_ld_block(page_url: str, image_objects: list[dict[str, object]], newline: str) -> str:
     payload = {
         "@context": "https://schema.org",
@@ -179,14 +283,16 @@ def build_json_ld_block(page_url: str, image_objects: list[dict[str, object]], n
     )
 
 
-def sync_gallery_json_ld(
+def sync_gallery_pages(
     base_dir: Path,
+    web_media_dir: Path,
     images_by_category: dict[str, list[str]],
     relative_paths: dict[str, Path],
     image_tags: dict[str, dict[str, object]],
-) -> tuple[int, int, list[str]]:
+) -> tuple[int, int, int, list[str]]:
     matched_tag_keys: set[str] = set()
     tagged_images_count = 0
+    static_images_count = 0
     updated_pages_count = 0
 
     for category_key, page_rel_path in CATEGORY_TO_PAGE.items():
@@ -233,29 +339,40 @@ def sync_gallery_json_ld(
 
         original_html = page_path.read_text(encoding="utf-8")
         newline = "\r\n" if "\r\n" in original_html else "\n"
-        cleaned_html = JSON_LD_BLOCK_RE.sub("", original_html)
+        updated_html = JSON_LD_BLOCK_RE.sub("", original_html)
 
         if image_objects:
             page_url = f"{SITE_BASE_URL}/{page_rel_path}"
             json_ld_block = build_json_ld_block(page_url, image_objects, newline)
-            updated_html, count = re.subn(
+            updated_html, _ = re.subn(
                 r"</head>",
                 lambda _: f"{json_ld_block}{newline}</head>",
-                cleaned_html,
+                updated_html,
                 count=1,
                 flags=re.IGNORECASE,
             )
-            if count == 0:
-                updated_html = cleaned_html
+
+        if rel_dir is not None and files:
+            gallery_block = build_static_gallery_block(
+                page_path=page_path,
+                web_media_dir=web_media_dir,
+                category_key=category_key,
+                files=files,
+                rel_dir=rel_dir,
+                image_tags=image_tags,
+                newline=newline,
+            )
+            updated_html = inject_static_gallery_into_container(updated_html, gallery_block, newline)
+            static_images_count += len(files)
         else:
-            updated_html = cleaned_html
+            updated_html = STATIC_GALLERY_BLOCK_RE.sub("", updated_html)
 
         if updated_html != original_html:
             page_path.write_text(updated_html, encoding="utf-8", newline="")
             updated_pages_count += 1
 
     unmatched_keys = sorted(set(image_tags.keys()) - matched_tag_keys)
-    return tagged_images_count, updated_pages_count, unmatched_keys
+    return tagged_images_count, static_images_count, updated_pages_count, unmatched_keys
 
 
 def write_image_sitemap(
@@ -365,14 +482,16 @@ def main() -> int:
     images_count = sum(len(files) for files in data.values())
     print(f"Zapisano {categories_count} kategorii i {images_count} plikow do: {output_path}")
 
-    tagged_count, updated_pages, unmatched_keys = sync_gallery_json_ld(
+    tagged_count, static_count, updated_pages, unmatched_keys = sync_gallery_pages(
         base_dir=base_dir,
+        web_media_dir=web_media_dir,
         images_by_category=data,
         relative_paths=relative_paths,
         image_tags=image_tags,
     )
+    print(f"Statyczne galerie HTML: wygenerowano {static_count} zdjec, zaktualizowano {updated_pages} stron HTML.")
     if tags_path.exists():
-        print(f"SEO JSON-LD: dopasowano {tagged_count} zdjec z {tags_path.name}, zaktualizowano {updated_pages} stron HTML.")
+        print(f"SEO JSON-LD: dopasowano {tagged_count} zdjec z {tags_path.name}.")
         if unmatched_keys:
             print("UWAGA: Ponizsze wpisy z image_tags.json nie pasuja do zadnego pliku w WebMedia:")
             for missing_key in unmatched_keys:

@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelectorAll("a");
     links.forEach(link => {
         link.addEventListener("click", (event) => {
-            if (link.classList.contains("download-button")) {
+            if (link.classList.contains("download-button") || link.classList.contains("blockZ")) {
                 return;
             }
 
@@ -899,11 +899,12 @@ document.addEventListener('DOMContentLoaded', function() {
         return true;
     }
 
-    // Ładowanie plików JSON (images.json + opcjonalne tagi SEO z image_tags.json)
+    // Ładowanie plików JSON (wyszukiwarka zawsze; galeria tylko jako fallback, gdy brak statycznego HTML)
     const isSearchPage = Boolean(document.getElementById('search-input'));
+    const hasStaticGallery = Boolean(document.querySelector('.container .blockZ'));
     const hasGalleryFolder = Boolean(getCurrentFolder());
 
-    if (isSearchPage || hasGalleryFolder) {
+    if (isSearchPage || (hasGalleryFolder && !hasStaticGallery)) {
         const loadImages = fetch('../images.json').then(response => {
             if (!response.ok) {
                 throw new Error('Network response was not ok');
