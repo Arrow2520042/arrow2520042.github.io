@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../script.js" defer></script>
+    <meta name="description" content="Search the entire Tapes & Cassettes collection by media name, model, format, alt description, or tags across all vintage data storage categories.">
+    <meta name="keywords" content="search, vintage data storage media, floppy disks, cassette tapes, magnetic tapes, optical discs, collection search">
+    <meta name="author" content="Arrow2520042, Grzegorz Karta">
+    <link rel="icon" type="image/png" href="../grafiki/ico.png">
+    <title>Search Collection | Tapes &amp; Cassettes</title>
+    <link rel="canonical" href="https://tapesandcassettes.com/subpages/search.html">
+</head>
+<body>
+    <header class="header" id="header">
+        <nav class="header-button" data-url="../index.html"></nav>
+        <div class="header-brand-section desktop-version">
+            <img src="../grafiki/icox64.png" class="header-logo" width="64" height="64" alt="Tapes and Cassettes logo">
+            <div class="header-text-content">
+                <nav class="header-link" data-url="../index.html">Tapes &amp; Cassettes</nav>
+                <p class="gallery-desc">A visual collection of obsolete and rare data storage media formats.</p>
+            </div>
+        </div>
+        <img src="../grafiki/icox64.png" class="header-logo-mobile" width="64" height="64" alt="Tapes and Cassettes logo">
+        <div class="mobile-version">
+            <div class="header-text-content">
+                <nav class="header-link" data-url="../index.html">Tapes &amp; Cassettes</nav>
+                <p class="gallery-desc">A visual collection of obsolete and rare data storage media formats.</p>
+            </div>
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">&#9776;</button>
+        <nav class="main-nav">
+            <div class="centered-nav-wrapper">
+                <ul class="nav-menu"></ul>
+            </div>
+        </nav>
+        <nav class="scroll-down"></nav>
+    </header>
+
+    <main class="search-page-main">
+        <section class="search-panel" aria-label="Search collection">
+            <h1 class="search-title">Search Collection</h1>
+            <p class="search-subtitle">Search across all photos by filename, model, alt description, tags, or category.</p>
+            <div class="search-controls">
+                <div class="search-input-wrap">
+                    <input
+                        type="search"
+                        id="search-input"
+                        class="search-input"
+                        placeholder="e.g. Sony OM-D3310, M-Format, NSA, 9.7MB, TDK..."
+                        autocomplete="off"
+                        autofocus
+                    >
+                    <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+                </div>
+                <select id="search-category" class="search-category-select" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <p id="search-status" class="search-status" aria-live="polite">Loading collection...</p>
+        </section>
+
+        <div class="container search-results-container" id="search-results"></div>
+
+        <div class="search-load-more-wrap">
+            <button type="button" id="search-load-more" class="search-load-more-btn" hidden>Show more results</button>
+        </div>
+    </main>
+
+    <footer class="footer" id="footer">
+        <p>Contact via email: grzegorz.karta@gmail.com</p>
+        <p>&copy; 2025 Arrow2520042. Licensed under the MIT License.</p>
+        <nav class="scroll-up"></nav>
+    </footer>
+</body>
+</html>

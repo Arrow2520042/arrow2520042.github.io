@@ -103,6 +103,7 @@ const SHARED_NAV_MENU_TEMPLATE = `
     </ul>
 </li>
 <li><a href="/subpages/page20.html" class="wanted-list header-shortcut">Wanted</a></li>
+<li><a href="/subpages/search.html" class="header-shortcut search-shortcut">Search</a></li>
 <li><a href="/subpages/about.html" class="about-shortcut header-shortcut">About Me</a></li>
 `;
 
@@ -266,6 +267,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Backspace") {
+            const active = document.activeElement;
+            const activeTag = active ? active.tagName : "";
+            if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (active && active.isContentEditable)) {
+                return;
+            }
             event.preventDefault();
             const url = headerButton.getAttribute("data-url");
             if (url) {
@@ -553,25 +559,378 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Ładowanie plików JSON (images.json + opcjonalne tagi SEO z image_tags.json)
-    const loadImages = fetch('../images.json').then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
+    const categoryMetadata = {
+        "2 inchMedia": { label: "Diskettes › 2 inches", page: "/page1subpages/page1-1.html" },
+        "2.5 inchMedia": { label: "Diskettes › 2.5 inches", page: "/page1subpages/page1-2.html" },
+        "2.6 inchMedia": { label: "Diskettes › 2.6 inches", page: "/page1subpages/page1-3.html" },
+        "2.8 inchMedia": { label: "Diskettes › 2.8 inches", page: "/page1subpages/page1-4.html" },
+        "3 inchMedia": { label: "Diskettes › 3 inches", page: "/page1subpages/page1-5.html" },
+        "3.5 inchMedia": { label: "Diskettes › 3.5 inches", page: "/page1subpages/page1-6.html" },
+        "3.94 inchMedia": { label: "Diskettes › 3.94 inches", page: "/page1subpages/page1-7.html" },
+        "5.25 inchMedia": { label: "Diskettes › 5.25 inches", page: "/page1subpages/page1-8.html" },
+        "8 inchMedia": { label: "Diskettes › 8 inches", page: "/page1subpages/page1-9.html" },
+        "32sMedia": { label: "Airplane Models › 1:32 scale", page: "/page13subpages/page13-1.html" },
+        "35sMedia": { label: "Airplane Models › 1:35 scale", page: "/page13subpages/page13-2.html" },
+        "48sMedia": { label: "Airplane Models › 1:48 scale", page: "/page13subpages/page13-3.html" },
+        "72sMedia": { label: "Airplane Models › 1:72 scale", page: "/page13subpages/page13-4.html" },
+        "87sMedia": { label: "Airplane Models › 1:87 scale", page: "/page13subpages/page13-5.html" },
+        "otherMedia": { label: "Other Media", page: "/subpages/page5.html" },
+        "butterfliesMedia": { label: "Butterflies", page: "/subpages/page6.html" },
+        "cpusMedia": { label: "CPUs", page: "/subpages/page7.html" },
+        "hddsMedia": { label: "HDDs", page: "/subpages/page8.html" },
+        "bulbsMedia": { label: "Light Bulbs", page: "/subpages/page9.html" },
+        "lotsMedia": { label: "Lots", page: "/subpages/page10.html" },
+        "mineralsMedia": { label: "Minerals", page: "/subpages/page11.html" },
+        "cardsMedia": { label: "PC Cards", page: "/subpages/page12.html" },
+        "cupsMedia": { label: "Porcelain Cups", page: "/subpages/page14.html" },
+        "santanasMedia": { label: "Santana Abraxas CDs", page: "/subpages/page15.html" },
+        "stampsMedia": { label: "Stamps", page: "/subpages/page16.html" },
+        "stickersMedia": { label: "Stickers", page: "/subpages/page17.html" },
+        "tdkMedia": { label: "TDK D", page: "/subpages/page18.html" },
+        "trainsMedia": { label: "Train Bahns H0", page: "/subpages/page19.html" },
+        "wantedMedia": { label: "Wanted", page: "/subpages/page20.html" },
+        "2 Discs-audio-magneticMedia": { label: "Discs › Audio › Magnetic", page: "/page2-1subpages/page2-1-1.html" },
+        "2 Discs-audio-opticalMedia": { label: "Discs › Audio › Optical", page: "/page2-1subpages/page2-1-2.html" },
+        "2 Discs-audio-otherMedia": { label: "Discs › Audio › Other Audio", page: "/page2-1subpages/page2-1-3.html" },
+        "2 Discs-audio-vinylsMedia": { label: "Discs › Audio › Vinyls", page: "/page2-1subpages/page2-1-4.html" },
+        "2 Discs-audio-opticalrecordableMedia": { label: "Discs › Audio › Optical Recordable", page: "/page2-1subpages/page2-1-5.html" },
+        "2 Discs-data-opticalMedia": { label: "Discs › Data › Optical", page: "/page2-2subpages/page2-2-1.html" },
+        "2 Discs-data-vinylsMedia": { label: "Discs › Data › Vinyls", page: "/page2-2subpages/page2-2-2.html" },
+        "2 Discs-data-opticalrecordableMedia": { label: "Discs › Data › Optical Recordable", page: "/page2-2subpages/page2-2-3.html" },
+        "2 Discs-video-magneticMedia": { label: "Discs › Video › Magnetic", page: "/page2-3subpages/page2-3-1.html" },
+        "2 Discs-video-opticalMedia": { label: "Discs › Video › Optical", page: "/page2-3subpages/page2-3-2.html" },
+        "2 Discs-video-vinylsMedia": { label: "Discs › Video › Vinyls", page: "/page2-3subpages/page2-3-3.html" },
+        "2 Discs-photoMedia": { label: "Discs › Photo", page: "/page2subpages/page2-4.html" },
+        "rdiscs-magneticMedia": { label: "Removable Discs › Magnetic", page: "/page3subpages/page3-1.html" },
+        "rdiscs-opticalMedia": { label: "Removable Discs › Optical", page: "/page3subpages/page3-2.html" },
+        "tapescassettes-compactMedia": { label: "Tapes & Cassettes › Audio › Compact Cassettes", page: "/page4-1subpages/page4-1-1.html" },
+        "tapescassettes-smallMedia": { label: "Tapes & Cassettes › Audio › Small Cassettes", page: "/page4-1subpages/page4-1-2.html" },
+        "tapescassettes-otherMedia": { label: "Tapes & Cassettes › Audio › Other", page: "/page4-1subpages/page4-1-3.html" },
+        "tapescassettes-dataMedia": { label: "Tapes & Cassettes › Data", page: "/page4subpages/page4-2.html" },
+        "tapescassettes-videoMedia": { label: "Tapes & Cassettes › Video", page: "/page4subpages/page4-3.html" }
+    };
+
+    function normalizeSearchText(text) {
+        return String(text || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+    }
+
+    function initSearchPage(jsonData, imageTags = {}) {
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('search-clear');
+        const categorySelect = document.getElementById('search-category');
+        const statusEl = document.getElementById('search-status');
+        const resultsEl = document.getElementById('search-results');
+        const loadMoreBtn = document.getElementById('search-load-more');
+
+        if (!searchInput || !resultsEl || !statusEl) {
+            return false;
         }
-        return response.json();
-    });
 
-    const loadImageTags = fetch('../image_tags.json')
-        .then(response => (response.ok ? response.json() : {}))
-        .catch(() => ({}));
+        const PAGE_SIZE = 60;
+        const allItems = [];
+        const categoryOptions = [];
 
-    Promise.all([loadImages, loadImageTags])
-        .then(([data, imageTags]) => {
-            generateElementsFromJSON(data, imageTags);
-        })
-        .catch(error => {
-            console.error('Error loading JSON:', error);
+        Object.entries(jsonData).forEach(([folderKey, files]) => {
+            if (!Array.isArray(files) || files.length === 0) {
+                return;
+            }
+            const mediaFolderPath = getMediaFolderPath(folderKey);
+            if (!mediaFolderPath) {
+                return;
+            }
+            const encodedFolderPath = encodePathSegments(mediaFolderPath);
+            const meta = categoryMetadata[folderKey] || {
+                label: folderKey.replace(/Media$/, ''),
+                page: ''
+            };
+
+            categoryOptions.push({ key: folderKey, label: meta.label, count: files.length });
+
+            files.forEach(filename => {
+                const fileNameWithoutExt = removeExtension(filename);
+                const encodedFilename = encodeURIComponent(filename);
+                const imageUrl = `../${encodedFolderPath}/${encodedFilename}`;
+                const tagEntry = getImageTagEntry(imageTags, folderKey, filename);
+                const customAlt = tagEntry && typeof tagEntry.alt === 'string' ? tagEntry.alt.trim() : '';
+                const tags = tagEntry ? normalizeTags(tagEntry.tags) : [];
+                const altText = buildImageAlt(filename, tagEntry);
+
+                const normName = normalizeSearchText(fileNameWithoutExt);
+                const normAlt = normalizeSearchText(customAlt);
+                const normTags = normalizeSearchText(tags.join(' '));
+                const normCategory = normalizeSearchText(meta.label);
+
+                allItems.push({
+                    folderKey,
+                    categoryLabel: meta.label,
+                    categoryPageUrl: meta.page,
+                    filename,
+                    fileNameWithoutExt,
+                    className: createSafeClassName(filename),
+                    imageUrl,
+                    altText,
+                    customAlt,
+                    tags,
+                    normName,
+                    normAlt,
+                    normTags,
+                    normCategory,
+                    normAll: `${normName} ${normAlt} ${normTags} ${normCategory}`
+                });
+            });
         });
+
+        categoryOptions.sort((a, b) => a.label.localeCompare(b.label));
+        if (categorySelect) {
+            categoryOptions.forEach(opt => {
+                const optionEl = document.createElement('option');
+                optionEl.value = opt.key;
+                optionEl.textContent = `${opt.label} (${opt.count})`;
+                categorySelect.appendChild(optionEl);
+            });
+        }
+
+        let currentMatches = [];
+        let renderedCount = 0;
+
+        function createResultCard(item) {
+            const blockWrapper = document.createElement('div');
+            blockWrapper.className = 'block-wrapper';
+
+            const link = document.createElement('a');
+            link.href = item.imageUrl;
+            link.className = `blockZ ${item.className}`;
+
+            const img = document.createElement('img');
+            img.src = item.imageUrl;
+            img.alt = item.altText;
+            img.className = 'blockZ-image';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            if (item.tags.length > 0) {
+                img.dataset.tags = item.tags.join(', ');
+            }
+            link.appendChild(img);
+
+            const caption = document.createElement('span');
+            caption.className = 'block-caption';
+            caption.textContent = item.fileNameWithoutExt;
+
+            const metaBox = document.createElement('div');
+            metaBox.className = 'search-result-meta';
+
+            if (item.categoryPageUrl) {
+                const catLink = document.createElement('a');
+                catLink.href = item.categoryPageUrl;
+                catLink.className = 'search-result-category';
+                catLink.textContent = item.categoryLabel;
+                metaBox.appendChild(catLink);
+            } else {
+                const catSpan = document.createElement('span');
+                catSpan.className = 'search-result-category';
+                catSpan.textContent = item.categoryLabel;
+                metaBox.appendChild(catSpan);
+            }
+
+            if (item.tags.length > 0) {
+                const tagsWrap = document.createElement('div');
+                tagsWrap.className = 'search-result-tags';
+                item.tags.slice(0, 4).forEach(tag => {
+                    const pill = document.createElement('span');
+                    pill.className = 'search-tag-pill';
+                    pill.textContent = tag;
+                    tagsWrap.appendChild(pill);
+                });
+                metaBox.appendChild(tagsWrap);
+            }
+
+            blockWrapper.appendChild(link);
+            blockWrapper.appendChild(caption);
+            blockWrapper.appendChild(metaBox);
+            return blockWrapper;
+        }
+
+        function renderNextBatch() {
+            const nextSlice = currentMatches.slice(renderedCount, renderedCount + PAGE_SIZE);
+            const fragment = document.createDocumentFragment();
+            nextSlice.forEach(item => {
+                fragment.appendChild(createResultCard(item));
+            });
+            resultsEl.appendChild(fragment);
+            renderedCount += nextSlice.length;
+
+            if (loadMoreBtn) {
+                const remaining = currentMatches.length - renderedCount;
+                if (remaining > 0) {
+                    loadMoreBtn.hidden = false;
+                    loadMoreBtn.textContent = `Show more results (${remaining} remaining)`;
+                } else {
+                    loadMoreBtn.hidden = true;
+                }
+            }
+        }
+
+        function syncUrlParams(rawQuery, selectedCategory) {
+            const url = new URL(window.location.href);
+            if (rawQuery) {
+                url.searchParams.set('q', rawQuery);
+            } else {
+                url.searchParams.delete('q');
+            }
+            if (selectedCategory) {
+                url.searchParams.set('cat', selectedCategory);
+            } else {
+                url.searchParams.delete('cat');
+            }
+            window.history.replaceState(null, '', url.toString());
+        }
+
+        function runSearch() {
+            const rawQuery = searchInput.value.trim();
+            const selectedCategory = categorySelect ? categorySelect.value : '';
+
+            if (clearBtn) {
+                clearBtn.hidden = rawQuery.length === 0;
+            }
+
+            syncUrlParams(rawQuery, selectedCategory);
+            resultsEl.innerHTML = '';
+            renderedCount = 0;
+
+            if (!rawQuery && !selectedCategory) {
+                currentMatches = [];
+                if (loadMoreBtn) loadMoreBtn.hidden = true;
+                statusEl.textContent = `Ready to search ${allItems.length.toLocaleString('en-US')} photos across ${categoryOptions.length} categories.`;
+                const empty = document.createElement('p');
+                empty.className = 'search-empty-state';
+                empty.textContent = 'Type a name, model, alt keyword, or tag above — or choose a category.';
+                resultsEl.appendChild(empty);
+                return;
+            }
+
+            const normQuery = normalizeSearchText(rawQuery);
+            const tokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+
+            const scored = [];
+            for (const item of allItems) {
+                if (selectedCategory && item.folderKey !== selectedCategory) {
+                    continue;
+                }
+                if (tokens.length > 0 && !tokens.every(token => item.normAll.includes(token))) {
+                    continue;
+                }
+
+                let score = 0;
+                if (normQuery) {
+                    if (item.normName.includes(normQuery)) score += 100;
+                    if (item.normTags.includes(normQuery)) score += 90;
+                    if (item.normAlt.includes(normQuery)) score += 70;
+                    for (const token of tokens) {
+                        if (item.normName.includes(token)) score += 20;
+                        if (item.normTags.includes(token)) score += 18;
+                        if (item.normAlt.includes(token)) score += 14;
+                        if (item.normCategory.includes(token)) score += 5;
+                    }
+                }
+                if (item.tags.length > 0 || item.customAlt) {
+                    score += 3;
+                }
+
+                scored.push({ item, score });
+            }
+
+            scored.sort((a, b) => b.score - a.score || a.item.fileNameWithoutExt.localeCompare(b.item.fileNameWithoutExt));
+            currentMatches = scored.map(entry => entry.item);
+
+            if (currentMatches.length === 0) {
+                if (loadMoreBtn) loadMoreBtn.hidden = true;
+                statusEl.textContent = `No matching photos found for "${rawQuery}".`;
+                const empty = document.createElement('p');
+                empty.className = 'search-empty-state';
+                empty.textContent = 'Try fewer words, another model number, or switch the category filter to "All categories".';
+                resultsEl.appendChild(empty);
+                return;
+            }
+
+            const labelWord = currentMatches.length === 1 ? 'photo' : 'photos';
+            statusEl.textContent = rawQuery
+                ? `Found ${currentMatches.length.toLocaleString('en-US')} ${labelWord} matching "${rawQuery}".`
+                : `Showing ${currentMatches.length.toLocaleString('en-US')} ${labelWord} in selected category.`;
+
+            renderNextBatch();
+        }
+
+        let debounceTimer = null;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(runSearch, 140);
+        });
+
+        if (categorySelect) {
+            categorySelect.addEventListener('change', runSearch);
+        }
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchInput.focus();
+                runSearch();
+            });
+        }
+
+        if (loadMoreBtn) {
+            loadMoreBtn.addEventListener('click', renderNextBatch);
+        }
+
+        const initialParams = new URLSearchParams(window.location.search);
+        const initialQuery = initialParams.get('q');
+        const initialCat = initialParams.get('cat');
+        if (initialQuery) {
+            searchInput.value = initialQuery;
+        }
+        if (initialCat && categorySelect) {
+            categorySelect.value = initialCat;
+        }
+
+        runSearch();
+        return true;
+    }
+
+    // Ładowanie plików JSON (images.json + opcjonalne tagi SEO z image_tags.json)
+    const isSearchPage = Boolean(document.getElementById('search-input'));
+    const hasGalleryFolder = Boolean(getCurrentFolder());
+
+    if (isSearchPage || hasGalleryFolder) {
+        const loadImages = fetch('../images.json').then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        });
+
+        const loadImageTags = fetch('../image_tags.json')
+            .then(response => (response.ok ? response.json() : {}))
+            .catch(() => ({}));
+
+        Promise.all([loadImages, loadImageTags])
+            .then(([data, imageTags]) => {
+                if (isSearchPage) {
+                    initSearchPage(data, imageTags);
+                } else {
+                    generateElementsFromJSON(data, imageTags);
+                }
+            })
+            .catch(error => {
+                console.error('Error loading JSON:', error);
+                const statusEl = document.getElementById('search-status');
+                if (statusEl) {
+                    statusEl.textContent = 'Could not load image index.';
+                }
+            });
+    }
 });
 //Obsluga scroll-down
 document.querySelector('.scroll-down').addEventListener('click', function(e) {
