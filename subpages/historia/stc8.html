@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../style.css?v=20261218">
+    <script src="../../script.js" defer></script>
+    <meta name="author" content="Arrow2520042, Grzegorz Karta">
+    <meta name="description" content="Inside StorageTek Tape Sustaining Engineering (TSE): Battle Stations on 9/11, NIH grounding mysteries, Eagle 9840 cartridge fixes with Imation, and solving ship radar interference in Houston.">
+    <meta name="keywords" content="StorageTek, TSE, Tape Sustaining Engineering, 9840, Eagle, Timberline, 9490, Imation, VolSafe, Black Watch, Alpha Lab, Houston Ship Channel, M.D. Anderson, data storage history">
+    <link rel="icon" type="image/png" href="../../grafiki/icox64.png">
+    <title>From "Battle Stations" on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field | Tapes &amp; Cassettes</title>
+    <link rel="canonical" href="https://tapesandcassettes.com/subpages/historia/stc8.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tapes &amp; Cassettes">
+    <meta property="og:title" content="From &quot;Battle Stations&quot; on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field | Tapes &amp; Cassettes">
+    <meta property="og:description" content="Inside StorageTek Tape Sustaining Engineering (TSE): Battle Stations on 9/11, NIH grounding mysteries, Eagle 9840 cartridge fixes with Imation, and solving ship radar interference in Houston.">
+    <meta property="og:url" content="https://tapesandcassettes.com/subpages/historia/stc8.html">
+    <meta property="og:image" content="https://tapesandcassettes.com/grafiki/1150%20PROTOTYPE%20Glass%20box%20STK%209840%2020GB%203.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Back view of transparent StorageTek 9840 20GB prototype sample tape cartridge showing dual reels">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="From &quot;Battle Stations&quot; on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field | Tapes &amp; Cassettes">
+    <meta name="twitter:description" content="Inside StorageTek Tape Sustaining Engineering (TSE): Battle Stations on 9/11, NIH grounding mysteries, Eagle 9840 cartridge fixes with Imation, and solving ship radar interference in Houston.">
+    <meta name="twitter:image" content="https://tapesandcassettes.com/grafiki/1150%20PROTOTYPE%20Glass%20box%20STK%209840%2020GB%203.jpg">
+</head>
+<body>
+    <header class="header" id="header">
+        <nav class="header-button" data-url="../historie.html"></nav>
+        <div class="header-brand-section desktop-version">
+            <img src="../../grafiki/icox64.png" class="header-logo" width="64" height="64" alt="Tapes and Cassettes logo">
+            <div class="header-text-content">
+                <nav class="header-link" data-url="../../index.html">Tapes &amp; Cassettes</nav>
+                <p class="gallery-desc">A visual collection of obsolete and rare data storage media formats.</p>
+            </div>
+        </div>
+        <img src="../../grafiki/icox64.png" class="header-logo-mobile" width="64" height="64" alt="Tapes and Cassettes logo">
+        <div class="mobile-version">
+            <div class="header-text-content">
+                <nav class="header-link" data-url="../../index.html">Tapes &amp; Cassettes</nav>
+                <p class="gallery-desc">A visual collection of obsolete and rare data storage media formats.</p>
+            </div>
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">&#9776;</button>
+        <nav class="main-nav">
+            <div class="centered-nav-wrapper">
+                <ul class="nav-menu"></ul>
+            </div>
+        </nav>
+        <nav class="scroll-down"></nav>
+    </header>
+
+    <main class="container info-container">
+        <section class="info-card william-story-card">
+            <h1 class="wyśrodkowany">From "Battle Stations" on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field</h1>
+            <div class="william-story-content">
+
+<p class="story-author-note"><em><strong>Author's Note:</strong> Moving from Product Evaluation (PE) to Tape Sustaining Engineering (TSE) did not mean that PE testing stopped being a requirement, nor did it mean working in isolation. John joined an already established, high-performing TSE team—and after a few months of sorting out the initial confusion around his new role, his efforts simply helped elevate the already outstanding performance of the entire TSE group even further.</em></p>
+<br>
+
+<h2>Two Pots of Coffee and a Global Rapid-Response Team</h2>
+<p>By the time September 11, 2001 arrived, Tape Sustaining Engineering (TSE) was a seasoned, fully functional rapid-response unit. Working closely alongside hardware, microcode, and software engineers, John helped build a tight feedback loop designed to hunt down and resolve new Timberline (9490) issues the moment they surfaced in the field. Among StorageTek Field Engineers (FEs) worldwide, John had become the go-to contact at headquarters for Timberline and tape subsystem headaches—while scaling back his active involvement in the Iceberg PVST once Iceberg was released to IBM, even though he technically remained a team member.</p>
+<br>
+<p>His daily routine in the Alpha Lab was legendary. John routinely arrived well before normal working hours and stayed long after everyone else had gone home, treating weekends as just another opportunity to check long-running stress tests. Anyone stopping by the lab to troubleshoot a problem—or simply dropping by to chat—could count on a fresh pot of strong coffee. John often brewed two pots a day and drank most of it himself, proudly earning the self-described title of "caffeine achiever" (a habit he maintains to this day). Frequent design and development meetings took place just down the hall in the Timberline Conference Room, whose custom plastic wall placard—made by StorageTek's in-house printshop—John saved as a memento on his apartment wall after the Sun Microsystems buyout.</p>
+<br>
+
+<div class="story-photo-pair">
+    <img src="../../grafiki/Timberline.jpg" alt="Timberline Conference Room and John Neale wall placards">
+    <img src="../../grafiki/Wizytówka.jpg" alt="John M. Neale StorageTek Alpha Laboratory business card">
+</div>
+<br>
+
+<p>The stakes in the tape division were enormous. With 4400 automated libraries selling rapidly and Timberline drives serving as the most widely attached tape units in enterprise data centers, industry estimates suggested that at one point over 70 percent of the world's stored data resided on 3490E cartridges. At the same time, supporting the next-generation 9840 (Eagle) drive had become a top corporate priority. The 9840 was unique in StorageTek history: it was the very first tape drive the company designed from the ground up rather than as an IBM-compatible clone, requiring its own dedicated proprietary cartridge—and it was the first to run on standard utility power instead of taking 440-volt three-phase power into an internal converter. Although John had only been marginally involved in the 9840's initial development, once the drive reached the field, he quickly "got his foot in the door."</p>
+<br>
+
+<h2>September 11: "Battle Stations" and Protecting Family</h2>
+<p>On the morning of September 11, John was in the Alpha Lab as usual when word of the terrorist attacks broke. As events unfolded, he didn't wait for permission from the corporate chain of command. He immediately called "all hands on deck—BATTLE STATIONS," reaching out directly to the FEs supporting critical government and medical "three-letter agencies." His instructions were simple and unequivocal: any issue—no matter how minor—was to be escalated to him personally by support staff, turning StorageTek's backing for those vital agencies up to maximum. (Even though he had acted entirely without upper-management authorization, nobody at headquarters ever questioned the call.)</p>
+<br>
+<p>When all commercial air traffic was grounded indefinitely, John's thoughts immediately turned to one of his own: Mike D., a close friend and fellow TSE engineer with whom John had solved countless field cases. Mike was stranded in Toulouse, France—and he was a brittle diabetic. Knowing the medical risks of a prolonged emergency abroad, John contacted senior StorageTek management in Toulouse directly, briefed them on Mike's health condition, and asked them to intervene to guarantee his safety and medical care. The French team looked after Mike extraordinarily well throughout the crisis. When Mike finally made it home and noticed how intensely the staff in France had watched over his health, he asked John if he had been behind it—and John had to admit he'd had a hand in it. As John put it: "Family is family is family."</p>
+<br>
+
+<h2>Proof in New Jersey and the Weather-Station Surprise at NIH</h2>
+<p>The following day brought sobering news: StorageTek had lost customers inside the World Trade Center towers. Yet amid the devastation came a powerful validation of enterprise data protection. Those clients had possessed the foresight to deploy StorageTek's NEARLINE architecture, replicating their critical data across the Hudson River to backup sites in New Jersey. Through three days of relentless, round-the-clock effort, those institutions were brought back up and running off the backup cartridges housed in their New Jersey 4400 libraries. The disaster-recovery concept hadn't just worked on paper—it had saved real-world operations when the unthinkable happened.</p>
+<br>
+<p>Meanwhile, closer to home on the East Coast, John helped crack a bizarre technical puzzle at the National Institutes of Health (NIH) in New York. At one NIH facility, 9490 drives were failing repeatedly—yet when those exact same drives were carried across the alley into NIH's second building, they ran without a single hiccup. Drawing on a long personal history of troubleshooting deceptive electrical grounds ("ground not being ground") stretching all the way back to his days in Illinois, John borrowed an oscilloscope and a signal generator and began injecting targeted frequencies of noise directly onto specific cards inside a Timberline card cage in the basement of LSVL 4.</p>
+<br>
+<p>He successfully reproduced the exact NIH field symptoms—along with an unexpected side effect. Because common ground quite literally goes everywhere, injecting noise into his basement Timberline card propagated outward through the building's ground system and corrupted the signals from a weather-monitoring station mounted on the roof of LSVL 4 (a station John hadn't even known was up there). Sure enough, the investigation at NIH confirmed minor electrical noise riding on the common ground in the first building, while the second facility's ground was completely clean.</p>
+<br>
+
+<h2>A Backhanded Slap—and "Mr. Integrity"</h2>
+<p>Between September 11 and the year-end holiday shutdown, John's standing inside the company underwent a quiet transformation. Years earlier, his uncompromising testing had earned him the nickname "Mister Destructo." Now, his reputation had evolved into something closer to "influencing with integrity."</p>
+<br>
+<p>John didn't even realize the shift had registered at the top until the lunchtime celebration following StorageTek's acquisition by Sun Microsystems. Walking into the LSVL 4 cafeteria, he crossed paths with one of his detractors in upper management, who delivered what was meant as a backhanded slap in the face: "Well, if it isn't Mr. Integrity." The executive didn't realize he had just handed John one of the finest compliments of his career.</p>
+<br>
+
+<figure class="story-figure">
+    <img src="../../grafiki/944 STK 9840D Clean 1.jpg" class="story-photo story-photo-medium" alt="Sun StorageTek 9840D cleaning cartridge manufactured by Imation">
+</figure>
+<br>
+
+<h2>"Tossed Over the Wall": Eagle Teething Troubles and Imation's Fix</h2>
+<p>Not every challenge in Tape Sustaining was solved from behind a lab bench in Colorado. As the 9840 (Eagle) rolled out to customer sites, design teams followed an old corporate habit: once a product hit General Availability (GA), it was effectively "tossed over the wall" to Tape Sustaining so development could move on to the next generation. Because designers rarely stayed with a product after release, they missed critical field lessons—and design management was deeply reluctant to admit fundamental flaws that might require expensive rework, clinging to the old "report no bad news to the King" mindset.</p>
+<br>
+<p>When John uncovered field failures in the Alpha Lab, skeptics often dismissed his findings as "laboratory anomalies"—claiming anyone could break hardware if they tried hard enough. As John saw it, the real goal wasn't simply breaking everything; it was finding the exact cliff edge where failures began and pushing that cliff edge far away from normal customer environments so clients never realized the product wasn't totally perfect.</p>
+<br>
+<p>To tackle mysterious 9840 cartridge and loading failures, John partnered directly with Tom Northfield at Imation (who manufactured the proprietary 9840 media for StorageTek, and had previously been a senior StorageTek executive during the 8380 disk era). Together, they discovered a subtle mechanical omission in the original cartridge specification: the two primary reference points on the front of the cartridge were never specified to align precisely with one another. As a result, cartridges could load slightly "cocked," presenting the tape improperly to the head assembly and triggering tension spikes, skew errors, and media edge damage. Once John demonstrated how manipulating those two reference points reproduced the exact field failures in the lab, Tom Northfield moved swiftly to tighten Imation's manufacturing tolerances, eliminating the issue at the source.</p>
+<br>
+
+<div class="story-photo-pair">
+    <img src="../../grafiki/1150 PROTOTYPE Glass box STK 9840 20GB 2.jpg" alt="Front view of transparent Imation StorageTek 9840 20GB non-functional sample cartridge">
+    <img src="../../grafiki/1150 PROTOTYPE Glass box STK 9840 20GB 3.jpg" alt="Back view of transparent StorageTek 9840 20GB prototype sample tape cartridge showing dual reels">
+</div>
+<figure class="story-figure">
+    <img src="../../grafiki/157 STK 9840 Black Watch 1.jpg" class="story-photo story-photo-medium" alt="Imation Black Watch T9840 20GB tape cartridge">
+</figure>
+<br>
+
+<h2>Year-End Shutdown Crisis: Ghosts on the 14th Floor in Houston</h2>
+<p>The ultimate test of John's "pirate" engineering came during StorageTek's 2001 year-end holiday shutdown at M.D. Anderson Cancer Research Center in Houston, Texas—one of StorageTek's earliest 9840 accounts, where the data center was housed not in a research lab, but inside the hospital's corporate headquarters building. The facility had just installed new 9840 drives into an existing Powderhorn library alongside its 9490 Timberlines—and overnight, chaos erupted. The site was crashing multiple times a day—and sometimes hourly—suffering robotic "hand inops," targeting failures, blown components, and an avalanche of Timberline error logs that hadn't existed prior to the 9840 installation.</p>
+<br>
+<p>With StorageTek headquarters shut down for the holidays, John was in the Alpha Lab with most of the floor tiles lifted, re-cabling his "rat's nest" back to a conventional setup, when the strange call from Houston came in. Because local FEs had their hands full supporting other holiday accounts, John arranged travel approval for fellow sustaining engineer Brian Nelson to fly down to Houston between Christmas and New Year's to take dedicated measurements, while John tore apart his lab in Colorado to build a reasonable facsimile of M.D. Anderson's setup.</p>
+<br>
+<p>Using his oscilloscope and signal generator, John reproduced the failures in the lab—and even built a makeshift prototype fix by taking a side panel off one of his Timberline cabinets, wrapping it in heavy-duty aluminum foil, and placing it beneath the raised floor over the concrete. Brian confirmed that local Customer Service Engineer Christos Panagos (a former IBM CSE who had made M.D. Anderson his number-one priority) had followed every installation specification to the letter. Right after New Year's Day, knowing he was putting his neck on the line with an unapproved field modification, John didn't merely volunteer to fly to Houston—he insisted on going himself, marking the only time in his career he ever visited a customer site outside headquarters (aside from a short cross-city drive to a large United Airlines data center and training facility at the Denver airport).</p>
+<br>
+<p>Stepping into the 1950s-era building in Houston, John immediately took in the environment. Even in winter, the air was damp, and decades of petrochemical outgassing from the surrounding oil industry had severely corroded the underfloor steel supports inside the 14th-floor computer room—a facility that had stood in that exact spot since the 1960s. Watching John's every move from quietly in the background was a high-ranking corporate mainframe executive on the customer's staff—a salty, veteran specialist with many years of real mainframe experience who had his "guns loaded" and was more than ready to demonstrate every failure firsthand.</p>
+<br>
+
+<h2>Stainless Steel, Ship Radar, and "STK's Scientist"</h2>
+<p>Knowing that telling a building electrician "your power is bad" is the fastest way to make an enemy, John began with a respectful personal visit to the facility's electrician, smoothing feathers and promising that his guiding principle was "above all else—do not harm." Won over by John's approach, the electrician agreed to allow a strictly passive experiment—and personally gave John a firsthand tour of the electrical layout down in the sub-basement.</p>
+<br>
+<p>There, John found the missing link. To power the new 9840s, the client had run brand-new 110-volt circuits all the way from the sub-basement up to the 14th floor. Down in the sub-basement, the grounds between the new 110-volt service and the building's 440-volt three-phase power were tied together into the structure's common ground. Those two ground paths then met a second time up on the 14th floor inside the 4400 library, where the 9840 cabinet attached to the Powderhorn and 220-volt Timberlines.</p>
+<br>
+<p>That afternoon, Christos—who stayed tirelessly at John's side throughout the mission—drove him to a local sheet-metal shop that Christos had already scouted out. There, after considerable effort welding a wide braided ground strap onto a stainless steel plate, technicians fabricated John's custom "device-specific transient shunt plate" designed to capacitively couple high-frequency conducted interference safely into the steel rebar of the concrete floor. To prevent the plate from touching any raised-floor stanchions or creating accidental ground shorts, John also bought a rubber carpet runner, laying it underneath the stainless steel plate and wrapping it back over the top.</p>
+<br>
+<p>The next morning, John made quite a sight carrying the stainless steel shunt plate on top of his head into the building, up the elevator, and into the computer room, where he installed it beneath the raised floor attached to the Timberline frame (carefully keeping the customer from suspecting that the new 9840s were triggering the failures).</p>
+<br>
+<p>The moment John attached the plate, the veteran executive standing in the corner raised an eyebrow—and the failures stopped cold. After spending several more days onsite watching monitors with zero errors (and checking back with Christos years later to confirm the issue never returned), John was approached on his final day by the veteran mainframe executive who had silently observed him all week. The man paid John the highest compliment of his career, calling him "STK's scientist" and admitting he was "truly delighted."</p>
+<br>
+<p>Before John left, the veteran shared one final observation he had logged over time: the worst glitches always struck whenever large ships entered the docks along the Houston Ship Channel and turned toward the building. The mystery was completely solved. Sweeping navigational radar beams from passing ships were hitting the entire building—including the 14th-floor computer room—and the cross-grounded 110V/440V wiring had accidentally formed a giant ground-loop antenna, channeling high-frequency radar pulses straight into the tape subsystem.</p>
+<br>
+<p>No magic—just pure physics.</p>
+<br>
+
+<figure class="story-figure">
+    <img src="../../grafiki/156 STK 9840 VolSafe 1.jpg" class="story-photo story-photo-medium" alt="Imation 9840 VolSafe 20GB tape cartridge manufactured for StorageTek">
+</figure>
+<br>
+
+<p class="story-teaser"><strong>Yet while peace had finally returned to the 14th floor in Houston, John's unapproved "pirate" fix was about to trigger an explosion of a very different kind back in Colorado. When word of what happened in Houston reached headquarters, all hell broke loose—and the manure hit the fan at HQ.</strong></p>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" id="footer">
+        <p>Contact via email: grzegorz.karta@gmail.com</p>
+        <p>&copy; 2025 Arrow2520042. Licensed under the MIT License.</p>
+        <nav class="scroll-up"></nav>
+    </footer>
+</body>
+</html>

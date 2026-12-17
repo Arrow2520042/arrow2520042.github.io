@@ -1,3 +1,15 @@
+const THEME_STORAGE_KEY = 'tapesandcassettes-theme';
+
+(function applySavedThemeEarly() {
+    try {
+        if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    } catch (_) {
+        // Ignore storage access errors in restricted modes
+    }
+})();
+
 const SHARED_NAV_MENU_TEMPLATE = `
 <li><a href="/subpages/historie.html" class="wanted-list header-shortcut info-shortcut">Sick stories!</a></li>
 <li class="dropdown">
@@ -103,16 +115,71 @@ const SHARED_NAV_MENU_TEMPLATE = `
     </ul>
 </li>
 <li><a href="/subpages/page20.html" class="wanted-list header-shortcut">Wanted</a></li>
-<li><a href="/subpages/search.html" class="header-shortcut search-shortcut">Search</a></li>
 <li><a href="/subpages/about.html" class="about-shortcut header-shortcut">About Me</a></li>
+<li class="search-nav-item"><a href="/subpages/search.html" class="header-shortcut nav-icon-btn search-shortcut" aria-label="Search collection" title="Search collection"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="nav-icon-label">Search</span></a></li>
+<li class="theme-toggle-item"><button type="button" id="theme-toggle" class="header-shortcut nav-icon-btn theme-toggle-btn" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"></button></li>
 `;
 
-const NAV_MENU_DESKTOP_BREAKPOINT = 1300;
+const NAV_MENU_DESKTOP_BREAKPOINT = 1080;
+
+const MOON_ICON_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+const SUN_ICON_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+
+function isDarkThemeActive() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function syncThemeToggleButton(button) {
+    if (!button) {
+        return;
+    }
+    const dark = isDarkThemeActive();
+    const labelText = dark ? 'Light Mode' : 'Dark Mode';
+    const ariaLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    button.innerHTML = `${dark ? SUN_ICON_SVG : MOON_ICON_SVG}<span class="nav-icon-label">${labelText}</span>`;
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', ariaLabel);
+    button.setAttribute('title', ariaLabel);
+}
+
+function setTheme(theme) {
+    const useDark = theme === 'dark';
+    if (useDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, useDark ? 'dark' : 'light');
+    } catch (_) {
+        // Ignore storage access errors
+    }
+    syncThemeToggleButton(document.getElementById('theme-toggle'));
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     const navMenu = document.querySelector(".nav-menu");
     if (navMenu) {
         navMenu.innerHTML = SHARED_NAV_MENU_TEMPLATE;
+    }
+
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle) {
+        syncThemeToggleButton(themeToggle);
+        themeToggle.addEventListener("click", () => {
+            setTheme(isDarkThemeActive() ? "light" : "dark");
+        });
+    }
+});
+
+window.addEventListener("storage", (event) => {
+    if (event.key === THEME_STORAGE_KEY) {
+        if (event.newValue === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+            document.documentElement.removeAttribute("data-theme");
+        }
+        syncThemeToggleButton(document.getElementById("theme-toggle"));
     }
 });
 
