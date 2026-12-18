@@ -1,12 +1,16 @@
 const THEME_STORAGE_KEY = 'tapesandcassettes-theme';
+const DENSITY_STORAGE_KEY = 'tapesandcassettes-density';
 
-(function applySavedThemeEarly() {
+(function applySavedPreferencesEarly() {
     try {
-        if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
+        if (localStorage.getItem(THEME_STORAGE_KEY) !== 'light') {
             document.documentElement.setAttribute('data-theme', 'dark');
         }
+        if (localStorage.getItem(DENSITY_STORAGE_KEY) === 'compact') {
+            document.documentElement.setAttribute('data-density', 'compact');
+        }
     } catch (_) {
-        // Ignore storage access errors in restricted modes
+        document.documentElement.setAttribute('data-theme', 'dark');
     }
 })();
 
@@ -116,14 +120,48 @@ const SHARED_NAV_MENU_TEMPLATE = `
 </li>
 <li><a href="/subpages/page20.html" class="wanted-list header-shortcut">Wanted</a></li>
 <li><a href="/subpages/about.html" class="about-shortcut header-shortcut">About Me</a></li>
-<li class="search-nav-item"><a href="/#search" class="header-shortcut nav-icon-btn search-shortcut" aria-label="Search collection" title="Search collection"><svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="nav-icon-label">Search</span></a></li>
-<li class="theme-toggle-item"><button type="button" id="theme-toggle" class="header-shortcut nav-icon-btn theme-toggle-btn" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"></button></li>
+<li class="density-toggle-item"><button type="button" id="density-toggle" class="header-shortcut nav-icon-btn density-toggle-btn" aria-label="Switch to compact grid" title="Compact grid view" aria-pressed="false"></button></li>
+<li class="theme-toggle-item"><button type="button" id="theme-toggle" class="header-shortcut nav-icon-btn theme-toggle-btn" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="true"></button></li>
 `;
 
 const NAV_MENU_DESKTOP_BREAKPOINT = 1080;
 
 const MOON_ICON_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
 const SUN_ICON_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+const COMPACT_GRID_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="4" height="4" rx="0.6"></rect><rect x="10" y="3" width="4" height="4" rx="0.6"></rect><rect x="17" y="3" width="4" height="4" rx="0.6"></rect><rect x="3" y="10" width="4" height="4" rx="0.6"></rect><rect x="10" y="10" width="4" height="4" rx="0.6"></rect><rect x="17" y="10" width="4" height="4" rx="0.6"></rect><rect x="3" y="17" width="4" height="4" rx="0.6"></rect><rect x="10" y="17" width="4" height="4" rx="0.6"></rect><rect x="17" y="17" width="4" height="4" rx="0.6"></rect></svg>';
+const STANDARD_GRID_SVG = '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>';
+
+function isCompactDensityActive() {
+    return document.documentElement.getAttribute('data-density') === 'compact';
+}
+
+function syncDensityToggleButton(button) {
+    if (!button) {
+        return;
+    }
+    const compact = isCompactDensityActive();
+    const labelText = compact ? 'Standard Grid' : 'Compact Grid';
+    const ariaLabel = compact ? 'Switch to standard grid view' : 'Switch to compact grid view';
+    button.innerHTML = `${compact ? STANDARD_GRID_SVG : COMPACT_GRID_SVG}<span class="nav-icon-label">${labelText}</span>`;
+    button.setAttribute('aria-pressed', String(compact));
+    button.setAttribute('aria-label', ariaLabel);
+    button.setAttribute('title', ariaLabel);
+}
+
+function setDensity(density) {
+    const useCompact = density === 'compact';
+    if (useCompact) {
+        document.documentElement.setAttribute('data-density', 'compact');
+    } else {
+        document.documentElement.removeAttribute('data-density');
+    }
+    try {
+        localStorage.setItem(DENSITY_STORAGE_KEY, useCompact ? 'compact' : 'standard');
+    } catch (_) {
+        // Ignore storage access errors
+    }
+    syncDensityToggleButton(document.getElementById('density-toggle'));
+}
 
 function isDarkThemeActive() {
     return document.documentElement.getAttribute('data-theme') === 'dark';
@@ -163,21 +201,11 @@ document.addEventListener("DOMContentLoaded", () => {
         navMenu.innerHTML = SHARED_NAV_MENU_TEMPLATE;
     }
 
-    const searchShortcut = document.querySelector(".search-shortcut");
-    if (searchShortcut) {
-        searchShortcut.addEventListener("click", (event) => {
-            const homeSearchInput = document.getElementById("search-input");
-            if (homeSearchInput) {
-                event.preventDefault();
-                if (navMenu) {
-                    navMenu.classList.remove("active");
-                }
-                const subbar = document.getElementById("search");
-                if (subbar) {
-                    subbar.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }
-                setTimeout(() => homeSearchInput.focus(), 120);
-            }
+    const densityToggle = document.getElementById("density-toggle");
+    if (densityToggle) {
+        syncDensityToggleButton(densityToggle);
+        densityToggle.addEventListener("click", () => {
+            setDensity(isCompactDensityActive() ? "standard" : "compact");
         });
     }
 
@@ -192,12 +220,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.addEventListener("storage", (event) => {
     if (event.key === THEME_STORAGE_KEY) {
-        if (event.newValue === "dark") {
+        if (event.newValue !== "light") {
             document.documentElement.setAttribute("data-theme", "dark");
         } else {
             document.documentElement.removeAttribute("data-theme");
         }
         syncThemeToggleButton(document.getElementById("theme-toggle"));
+    } else if (event.key === DENSITY_STORAGE_KEY) {
+        if (event.newValue === "compact") {
+            document.documentElement.setAttribute("data-density", "compact");
+        } else {
+            document.documentElement.removeAttribute("data-density");
+        }
+        syncDensityToggleButton(document.getElementById("density-toggle"));
     }
 });
 
