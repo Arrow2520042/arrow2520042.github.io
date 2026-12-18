@@ -95,7 +95,7 @@ const SHARED_NAV_MENU_TEMPLATE = `
         <li><a href="/subpages/page6.html">Butterflies</a></li>
         <li><a href="/subpages/page7.html">CPUs</a></li>
         <li><a href="/subpages/page8.html">HDDs</a></li>
-        <li><a href="/subpages/page9.html">Light Bublbs</a></li>
+        <li><a href="/subpages/page9.html">Light Bulbs</a></li>
         <li><a href="/subpages/page11.html">Minerals</a></li>
         <li><a href="/subpages/page12.html">PC Cards</a></li>
         <li class="sub-dropdown">
@@ -195,17 +195,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelectorAll("a");
     links.forEach(link => {
         link.addEventListener("click", (event) => {
-            if (link.classList.contains("download-button") || link.classList.contains("blockZ")) {
+            if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0 ||
+                link.classList.contains("download-button") ||
+                link.classList.contains("blockZ")
+            ) {
                 return;
             }
 
             if (link.href && link.href.startsWith(window.location.origin) && !link.closest('.dropdown-content') && !link.closest('.dropdown')) {
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
                 event.preventDefault();
+                document.body.classList.remove("fade-in");
                 document.body.classList.add("fade-out");
 
                 setTimeout(() => {
                     window.location.href = link.href;
-                }, 800); 
+                }, 100); 
             }
         });
     });
@@ -1001,21 +1013,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 //Obsluga scroll-down
-document.querySelector('.scroll-down').addEventListener('click', function(e) {
-    e.preventDefault();
-    window.scrollTo({
-      top: document.body.scrollHeight,
-      behavior: 'smooth'
+const scrollDownTrigger = document.querySelector('.scroll-down');
+if (scrollDownTrigger) {
+    scrollDownTrigger.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: 'smooth'
+        });
     });
-  });
+}
 //Obsluga scroll-up
-  document.querySelector('.scroll-up').addEventListener('click', function(e) {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
+const scrollUpTrigger = document.querySelector('.scroll-up');
+if (scrollUpTrigger) {
+    scrollUpTrigger.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
     });
-  });
+}
 
 const scrollUpButton = document.querySelector('.scroll-up');
 const scrollDownButton = document.querySelector('.scroll-down');
@@ -1119,6 +1137,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const breakpoint = 820; 
 
     function updateHeaderVersion() {
+        if (!desktopVersion || !mobileVersion) {
+            return;
+        }
         if (window.innerWidth > breakpoint) {
             desktopVersion.style.display = 'flex'; 
             mobileVersion.style.display = 'none'; 

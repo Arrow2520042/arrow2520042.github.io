@@ -44,7 +44,8 @@ html {
     display: none
 }
 
-nav.header-link {
+nav.header-link,
+a.header-link {
     position: relative;
     display: inline-block;
     white-space: nowrap;
@@ -218,17 +219,17 @@ body{
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    opacity: 0;
-    transition: opacity 0.8s ease-in-out;
+    opacity: 1;
+    transition: opacity 0.14s ease-out;
     font-family: sans-serif !important;
 }
 
 .fade-in {
-    animation: fadeIn 0.8s ease-in forwards;
+    animation: fadeIn 0.16s ease-out forwards;
 }
 
 .fade-out {
-    animation: fadeOut 0.8s ease-out forwards;
+    animation: fadeOut 0.11s ease-out forwards;
 }
 
 body.fade-in {
@@ -236,7 +237,17 @@ body.fade-in {
 }
 
 body.fade-out {
-    opacity: 0;
+    opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-in,
+    .fade-out {
+        animation: none !important;
+    }
+    body {
+        transition: none !important;
+    }
 }
 
 .container{
@@ -680,7 +691,62 @@ body.fade-out {
     display: flex;
     flex-direction: column; 
     align-items: center; 
-    margin: 10px; 
+    margin: 10px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.gallery-page-title {
+    width: 100%;
+    margin: 22px 0 4px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #1f2b27;
+}
+
+.container.titled-gallery {
+    margin-top: 18px !important;
+}
+
+.not-found-card {
+    text-align: center;
+    padding: 36px 28px;
+}
+
+.not-found-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.not-found-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 22px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000000;
+    background-color: #84d6bd;
+    border: 2px solid #000000;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.not-found-btn:hover {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.not-found-btn-secondary {
+    background-color: #ffffff;
 }
 .block, .blockZ{
     height: 300px;
@@ -975,7 +1041,7 @@ body.fade-out {
 
 @keyframes fadeIn {
     from {
-        opacity: 0;
+        opacity: 0.45;
     }
     to {
         opacity: 1;
@@ -987,7 +1053,7 @@ body.fade-out {
         opacity: 1;
     }
     to {
-        opacity: 0;
+        opacity: 0.35;
     }
 }
 
@@ -2573,6 +2639,25 @@ html[data-theme="dark"] a.info-shortcut:hover {
 
 html[data-theme="dark"] .block-caption {
     color: #e8f1ee;
+}
+
+html[data-theme="dark"] .gallery-page-title {
+    color: #d8ebe4;
+}
+
+html[data-theme="dark"] .not-found-btn {
+    background-color: #1f3a34;
+    color: #e6f4ef;
+    border-color: #84d6bd;
+}
+
+html[data-theme="dark"] .not-found-btn:hover {
+    background-color: #84d6bd;
+    color: #0c1513;
+}
+
+html[data-theme="dark"] .not-found-btn-secondary {
+    background-color: #1a2024;
 }
 
 html[data-theme="dark"] .download-button {

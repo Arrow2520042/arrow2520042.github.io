@@ -90,7 +90,7 @@ STATIC_GALLERY_BLOCK_RE = re.compile(
     re.DOTALL,
 )
 
-CONTAINER_OPEN_RE = re.compile(r'<div\s+class="container"[^>]*>', re.IGNORECASE)
+CONTAINER_OPEN_RE = re.compile(r'<div\s+class="[^"]*\bcontainer\b[^"]*"[^>]*>', re.IGNORECASE)
 
 def list_image_files(folder: Path) -> list[str]:
     return [
