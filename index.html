@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="script.js?v=20261218" defer></script>
+    <script src="script.js?v=20261218b" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=20261218">
+    <link rel="stylesheet" href="style.css?v=20261218b">
     <meta name="description" content="A unique collector's gallery showcasing rare and vintage data storage media: cassette tapes, magnetic tapes, floppy disks, CDs, retro computers, CPUs, model trains, and other vintage collectibles. Discover the history of data storage, retro technology, and collectible curiosities.">
     <meta name="keywords" content="collection, gallery, cassette tapes, magnetic tapes, floppy disks, CDs, retro, vintage, old media, collecting, data archiving, technology history, CPUs, computers, model trains, old computers, vintage media, collectibles, nostalgia, digital archive, rare media, data storage, analog media, digital media, media history, retro tech, photography, visual collection, data preservation">
     <meta name="author" content="Arrow2520042, Grzegorz Karta">
@@ -152,14 +152,59 @@
         </nav>
     <nav class="scroll-down"></nav>
     </header>
-    <section class="latest-story-banner" aria-label="Latest story">
-        <a href="subpages/historia/stc8.html" class="latest-story-link">
-            <img src="grafiki/1150 PROTOTYPE Glass box STK 9840 20GB 3.jpg" class="latest-story-thumb" alt="Back view of transparent StorageTek 9840 20GB prototype sample tape cartridge">
-            <div class="latest-story-body">
-                <span class="latest-story-badge">NEW STORY</span>
-                <span class="latest-story-title">From "Battle Stations" on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field</span>
+    <section class="home-subbar" id="search" aria-label="Search collection and latest story">
+        <div class="home-subbar-inner">
+            <div class="home-search-box" role="search">
+                <svg class="home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="search"
+                    id="search-input"
+                    class="home-search-input"
+                    placeholder="Search 4,323 photos, tags, models..."
+                    autocomplete="off"
+                    aria-label="Search photos by name, model, alt text, or tags"
+                >
+                <button type="button" id="search-clear" class="home-search-clear" aria-label="Clear search" hidden>&times;</button>
+                <span class="home-search-divider" aria-hidden="true"></span>
+                <button type="button" id="home-random-btn" class="home-random-inline-btn" title="Open a random item from all 4,323 photos" aria-label="Open random exhibit">
+                    <svg class="random-exhibit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="16 3 21 3 21 8"></polyline>
+                        <line x1="4" y1="20" x2="21" y2="3"></line>
+                        <polyline points="21 16 21 21 16 21"></polyline>
+                        <line x1="15" y1="15" x2="21" y2="21"></line>
+                        <line x1="4" y1="4" x2="9" y2="9"></line>
+                    </svg>
+                    <span class="home-random-label">Random</span>
+                </button>
             </div>
-        </a>
+
+            <a href="subpages/historia/stc8.html" class="latest-story-link">
+                <img src="grafiki/1150 PROTOTYPE Glass box STK 9840 20GB 3.jpg" class="latest-story-thumb" alt="Back view of transparent StorageTek 9840 20GB prototype sample tape cartridge">
+                <div class="latest-story-body">
+                    <span class="latest-story-badge">NEW STORY</span>
+                    <span class="latest-story-title">From "Battle Stations" on 9/11 to Tracking Ship Radar in Houston: Inside TSE and the Field</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="home-search-section" id="home-search-section" aria-label="Search results" hidden>
+        <div class="home-search-toolbar">
+            <p id="search-status" class="home-search-status" aria-live="polite"></p>
+            <div class="home-search-toolbar-actions">
+                <select id="search-category" class="home-category-select" aria-label="Filter by category">
+                    <option value="">All categories</option>
+                </select>
+                <button type="button" id="search-reset-btn" class="home-search-reset-btn">Back to catalog</button>
+            </div>
+        </div>
+        <div class="container search-results-container" id="search-results"></div>
+        <div class="search-load-more-wrap">
+            <button type="button" id="search-load-more" class="search-load-more-btn" hidden>Show more results</button>
+        </div>
     </section>
     <div class="container home-container">
         <a class="block-wrapper" href="subpages/page1.html">
